@@ -1,0 +1,17 @@
+# Minimal SearXNG settings for local use by the deep-research agent.
+# JSON output format is required so deep_research.tools.web_search can query it.
+
+use_default_settings: true
+
+general:
+  instance_name: "deep-research-searxng"
+
+search:
+  formats:
+    - html
+    - json
+
+server:
+  secret_key: "deep-research-local-dev-secret-change-me"
+  limiter: false
+  image_proxy: false
