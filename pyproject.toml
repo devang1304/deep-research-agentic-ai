@@ -22,6 +22,10 @@ dependencies = [
     "trafilatura>=1.12",
     "httpx>=0.27",
     "pypdf>=4.3",
+    # Pinned: psutil>=7 has a broken virtual_memory() on this macOS version
+    # (host_statistics64 syscall fails intermittently), which crashes vllm-metal
+    # at startup. 6.1.1 is known-good.
+    "psutil==6.1.1",
 ]
 
 [project.optional-dependencies]
