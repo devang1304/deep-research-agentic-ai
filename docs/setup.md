@@ -59,14 +59,19 @@ can be used — set `VLLM_MODEL` accordingly.
 ## 5. Local web search (SearXNG)
 
 A self-hosted [SearXNG](https://github.com/searxng/searxng) instance provides web search
-results without any external API keys.
+results without any external API keys. It runs in Docker, via
+[colima](https://github.com/abiosoft/colima) as a lightweight headless Docker runtime
+(`brew install colima docker docker-compose`).
 
 ```bash
-cd docker/searxng
-docker compose up -d
+./scripts/dev_up.sh
 ```
 
-This serves SearXNG at `http://127.0.0.1:8888` (matches `SEARXNG_URL` in `.env.example`).
+This starts colima (if not already running) and brings up SearXNG at
+`http://127.0.0.1:8888` (matches `SEARXNG_URL` in `.env.example`).
+
+To stop SearXNG: `cd docker/searxng && docker compose down`. To stop colima entirely:
+`colima stop`.
 
 ## 6. Ingest local documents (optional)
 
