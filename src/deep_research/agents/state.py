@@ -1,7 +1,9 @@
 """Shared state passed between LangGraph nodes during a research run."""
 
 from operator import add
-from typing import Annotated, TypedDict
+from typing import Annotated
+
+from typing_extensions import TypedDict
 
 
 class Finding(TypedDict):
