@@ -1,0 +1,38 @@
+[
+  {
+    "id": "capital-france",
+    "query": "What is the capital of France?",
+    "type": "fact",
+    "reference": "Paris"
+  },
+  {
+    "id": "tallest-mountain",
+    "query": "What is the tallest mountain in the world and how tall is it?",
+    "type": "fact",
+    "reference": "Mount Everest, about 8,849 metres (29,032 ft)"
+  },
+  {
+    "id": "photosynthesis-inputs",
+    "query": "What are the inputs and outputs of photosynthesis?",
+    "type": "fact",
+    "reference": "Inputs: carbon dioxide, water, light. Outputs: glucose and oxygen."
+  },
+  {
+    "id": "skorea-ireland-growth",
+    "query": "Compare the economic development trajectories of South Korea and Ireland since 1990, and explain the main factors behind each country's growth.",
+    "type": "multihop",
+    "reference": null
+  },
+  {
+    "id": "transformer-vs-rnn",
+    "query": "How do transformer models differ from recurrent neural networks, and why did transformers largely replace RNNs for sequence tasks?",
+    "type": "multihop",
+    "reference": null
+  },
+  {
+    "id": "co2-since-1900",
+    "query": "How has the atmospheric CO2 concentration changed since 1900, and what are the primary drivers of that change?",
+    "type": "multihop",
+    "reference": null
+  }
+]
