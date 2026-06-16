@@ -9,22 +9,23 @@ on Apple Silicon. No cloud LLM or paid search API required.
 ## Architecture
 
 ```
-                ┌─────────────────────────────────────────┐
-                │              LangGraph Agent              │
-                │                                           │
-   query ─────► │  plan ──► research ──► reflect ──┐        │
-                │             ▲                    │        │
-                │             └────── (continue) ──┘        │
-                │                     │ (done)               │
-                │                     ▼                       │
-                │                synthesize ──► report        │
-                └─────────────────────────────────────────┘
+        ┌──────────────────────────────────────────────────────────┐
+        │                  ReAct research engine                     │
+        │                                                            │
+   q ─► │  plan ─► react_step ─► tool ─► reconstruct ──(loop)─┐      │
+        │             ▲   (reason)  (search/   (fold into     │      │
+        │             │             fetch/      workspace,    │      │
+        │             └─────────────retrieve)   drop raw obs)─┘      │
+        │                              │ (finish / round cap)        │
+        │                              ▼                             │
+        │                  synthesize ─► citation ─► report          │
+        └──────────────────────────────────────────────────────────┘
                        │                    │
                        ▼                    ▼
             ┌────────────────────┐  ┌──────────────────────┐
             │  Web research       │  │ Local document RAG   │
             │  - SearXNG (search)  │  │ - Chroma vector store │
-            │  - Playwright (fetch)│  │ - sentence-transformers│
+            │  - HTTP/Playwright   │  │ - sentence-transformers│
             └────────────────────┘  └──────────────────────┘
                        │
                        ▼
@@ -34,8 +35,10 @@ on Apple Silicon. No cloud LLM or paid search API required.
             └────────────────────────────┘
 ```
 
-- **Orchestration**: [LangGraph](https://github.com/langchain-ai/langgraph) state machine
-  (`plan → research → reflect → (loop | synthesize)`).
+- **Orchestration**: [LangGraph](https://github.com/langchain-ai/langgraph). The default
+  `react` engine keeps an evolving, bounded workspace (renewable context) and interleaves
+  reasoning with tool use; an optional orchestrator fans research out to parallel subagents.
+  A legacy `linear` engine (`plan → research → reflect → synthesize`) is retained for A/B.
 - **LLM**: [vllm-metal](https://github.com/vllm-project/vllm-metal), served locally via an
   OpenAI-compatible API.
 - **Web search**: self-hosted [SearXNG](https://github.com/searxng/searxng) (Docker).
@@ -91,6 +94,9 @@ deep-research ingest ./my-notes --corpus notes
 
 ```bash
 deep-research run "What are the latest approaches to on-device LLM inference?" --corpus notes
+
+# Harder, multi-part questions benefit from parallel subagents:
+ORCHESTRATOR=true deep-research run "Compare on-device LLM inference on Apple Silicon vs NVIDIA Jetson."
 ```
 
 ### 7. Or run the API server
@@ -98,6 +104,14 @@ deep-research run "What are the latest approaches to on-device LLM inference?" -
 ```bash
 deep-research serve
 # POST http://127.0.0.1:8001/research  {"query": "...", "corpus": "notes"}
+```
+
+### 8. Evaluate / compare engines (LLM-as-judge)
+
+```bash
+deep-research eval --engine react            # score the default engine on the packaged benchmark
+deep-research eval --engine linear           # A/B against the legacy engine
+deep-research eval --engine react --orchestrator --limit 3 -o eval.json
 ```
 
 ## Documentation

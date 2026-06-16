@@ -1,5 +1,6 @@
 """Typer CLI for the deep research agent."""
 
+import os
 from pathlib import Path
 
 import typer
@@ -48,6 +49,37 @@ def ingest(
 
     chunks = ingest_directory(path, corpus)
     typer.echo(f"Indexed {chunks} chunks into corpus '{corpus}'")
+
+
+@app.command(name="eval")
+def evaluate(
+    engine: str = typer.Option("react", help="Research engine: 'linear' or 'react'."),
+    orchestrator: bool = typer.Option(
+        False, help="Use the parallel orchestrator (react engine only)."
+    ),
+    dataset: Path | None = typer.Option(
+        None, help="Path to a benchmark JSON file (defaults to the packaged benchmark)."
+    ),
+    limit: int | None = typer.Option(None, help="Only evaluate the first N items."),
+    output: Path | None = typer.Option(
+        None, "--output", "-o", help="Write the full JSON eval report to this file."
+    ),
+) -> None:
+    """Evaluate a research engine over a benchmark using an LLM-as-judge."""
+    # Set engine selection via env BEFORE settings are first read/cached.
+    os.environ["AGENT_ENGINE"] = engine
+    os.environ["ORCHESTRATOR"] = "true" if orchestrator else "false"
+    get_settings.cache_clear()
+    configure_logging()
+
+    from deep_research.eval.run import format_summary, run_eval
+
+    summary = run_eval(
+        dataset_path=str(dataset) if dataset else None,
+        limit=limit,
+        output_path=str(output) if output else None,
+    )
+    typer.echo("\n" + format_summary(summary))
 
 
 @app.command()

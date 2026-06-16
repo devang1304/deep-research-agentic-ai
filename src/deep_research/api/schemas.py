@@ -13,11 +13,15 @@ class ResearchRequest(BaseModel):
 
 
 class SourceRef(BaseModel):
-    """A single source used in the research findings."""
+    """A single source used in the research findings.
+
+    `sub_question` is populated by the legacy linear engine; the react engine's
+    source registry does not track it, so it defaults to an empty string.
+    """
 
     source: str
     url: str = ""
-    sub_question: str
+    sub_question: str = ""
 
 
 class ResearchResponse(BaseModel):
